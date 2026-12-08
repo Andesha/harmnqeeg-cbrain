@@ -1,0 +1,168 @@
+{
+  "name": "HarMNqEEG",
+  "tool-version": "1.1.0",
+  "author": "Eng. Tania Perez Ramirez, Cuban Center for Neurosciences (original CBRAIN tool author). Maintainer: Tyler Collins (https://github.com/Andesha)",
+  "description":"This toolbox extends frequency domain quantitative electroencephalography (qEEG) methods pursuing higher sensitivity to detect Brain Developmental Disorders. Prior qEEG work lacked integration of cross-spectral information omitting important functional connectivity descriptors. Lack of geographical diversity precluded accounting for site-specific variance, increasing qEEG nuisance variance. We ameliorate these weaknesses by (i) Creating lifespan Riemannian multinational qEEG norms for cross-spectral tensors. These norms result from the HarMNqEEG project fostered by the Global Brain Consortium. We calculated the norms with data from 9 countries, 12 devices, and 14 studies, including 1564 subjects. Developmental equations for the mean and standard deviation of qEEG traditional and Riemannian DPs were calculated using additive mixed-effects models. We demonstrate qEEG “batch effects” and provide methods to calculate harmonized z-scores. (ii) We also show that harmonized Riemannian norms produce z-scores with increased diagnostic accuracy. These results contribute to developing bias-free, low-cost neuroimaging technologies applicable in various health settings. In this first version, we limited the harmonized qEEG to the 19 channels of the S1020 montage.\nAt the present, the toolbox accepts the input EEG data in EEG-BIDS, EDF+, BDF+, PLG, EEGLAB SET format, and a predefined TEXT format. In the case of not EEG-BIDS structure, the derivatives are stored in the same directory where the raw EEG file is located.\nThe toolbox also contains the definition of the Harmonized qEEG derivatives for the EEG-BIDS format. The derivatives are stored in the BIDS structure compliant with the BIDS definition for the derivatives, in the Hierarchical Data Format (HDF). The functions for creating and loading the HarMNqEEG derivatives can be found in the directory \"derivatives_functions\".\n",
+  "command-line":"HarMNqEEG.sh [generate_cross_spectra] [raw_data_path] [subjects_metadata] [log] [riemlogm] [batch_correction] [FFT_coefs] [Mean_Age_Cross] [outputFolder_path]",
+  "inputs": [
+    {
+      "command-line-flag": "--generate_cross_spectra",
+      "default-value": false,
+      "description": "Case False (0), the raw_data_path folder will contain the data_gatherer output. Case True (1) is required to calculate the cross spectra.",
+      "value-key": "[generate_cross_spectra]",
+      "type": "Flag",
+      "list": false,
+      "optional": true,
+      "id": "generate_cross_spectra",
+      "name": "Generate Cross Spectra"
+    },
+    {
+      "command-line-flag": "--raw_data_path",
+      "description": "The content of this raw_data_path depends of generate_cross_spectra parameters: \n  1- If the generate_cross_spectra is False (0), this folder must be contain the data_gatherer output, with the cross spectra generated. (See more: https://github.com/CCC-members/BC-V_group_stat/blob/master/data_gatherer.m) \n 2- If the generate_cross_spectra is True (1), the raw_data_path can contain the following formats: BIDS, EDF, BDF, EEGLAB SET, Neuronic PLG, and a specified ASCII format (See more: https://github.com/Andesha/HarMNqEEG#data-gatherer).",
+      "value-key": "[raw_data_path]",
+      "type": "File",
+      "list": false,
+      "optional": false,
+      "id": "raw_data_path",
+      "name": "Folder path of the raw data"
+    },
+    {
+        "description": "The name of the output",
+        "command-line-flag": "--outputFolder_path",
+        "id": "output",
+        "name": "output",
+        "optional": true,
+        "type": "String",
+        "value-key": "[outputFolder_path]",
+        "default-value": "HarMNqEEG_Outputs"
+    },
+    {
+      "command-line-flag": "--subjects_metadata",
+      "description": "In case generate_cross_spectra is True this must be a *.csv, *.tsv or *.mat file format. This file must contain a list of subjects (See more: https://github.com/Andesha/HarMNqEEG#metadata).",
+      "value-key": "[subjects_metadata]",
+      "type": "File",
+      "list": false,
+      "optional": true,
+      "id": "subjects_metadata",
+      "name": "Subjects metadata"
+    },
+    {
+      "command-line-flag": "--log",
+      "description": "Type of gaussianize method to apply. log-spectrum",
+      "default-value": true,
+      "value-key": "[log]",
+      "type": "Flag",
+      "list": false,
+      "optional": true,
+      "id": "log",
+      "name": "Log Spectrum"
+    },
+    {
+      "command-line-flag": "--riemlogm",
+      "description": "Type of gaussianize method to apply. Cross-spectrum in Tangent Space.",
+      "default-value": true,
+      "value-key": "[riemlogm]",
+      "type": "Flag",
+      "list": false,
+      "optional": true,
+      "id": "riemlogm",
+      "name": "Cross-spectrum with Riemannian Vectorization."
+    },
+    {
+      "command-line-flag": "--batch_correction",
+      "description": "List of the batch correction. You must select one of the following studies for calculating batch harmonized z-scores. The batch_correction you can put the number of the batch list or the batch correction name. The name of existed batch reference is the union between: EEG_Device+Country+Study_Year.",
+      "value-key": "[batch_correction]",
+      "type": "String",
+      "value-choices": [
+        "ANT_Neuro-Malaysia",
+        "BrainAmp_DC-Chengdu_2014",
+        "BrainAmp_MR_plus_64C-Chongqing",
+        "BrainAmp_MR_plus-Germany_2013",
+        "DEDAAS-Barbados_1978",
+        "DEDAAS-NewYork_1970s",
+        "EGI-256_HCGSN_Zurich_2017-Swiss",
+        "Medicid-3M-Cuba_1990",
+        "Medicid-4-Cuba_2003",
+        "Medicid_128Ch-CHBMP",
+        "NihonKohden-Bern_1980_Swiss",
+        "actiCHamp_Russia_2013",
+        "Neuroscan_synamps_2-Colombia",
+        "nvx136-Russia_2013"
+      ],
+      "optional": true,
+      "id": "batch_correction",
+      "name": "List of the batch correction."
+    },
+    {
+      "command-line-flag": "--FFT_coefs",
+      "description": "Complex matrix of FFT coefficients of the EEG data (stored for possible needed further processing for calculating the cross-spectral matrix, like regularization algorithms in case of ill-conditioning).",
+      "default-value": false,
+      "value-key": "[FFT_coefs]",
+      "type": "Flag",
+      "list": false,
+      "optional": true,
+      "id": "FFT_coefs",
+      "name": "Complex matrix of FFT coefficients of nd x nfreqs x epoch length."
+    },
+    {
+      "command-line-flag": "--Mean_Age_Cross",
+      "description": "This is obtained by evaluating the Mean of the normative regression for the Raw Cross-Spectra in Tangent Space, at the subject’s age.",
+      "default-value": false,
+      "value-key": "[Mean_Age_Cross]",
+      "type": "Flag",
+      "list": false,
+      "optional": true,
+      "id": "Mean_Age_Cross",
+      "name": "Age evaluated Norms Mean of Cross-Spectra in Tangent Space."
+    }
+  ],
+  "container-image": {
+    "index": "docker://",
+    "image": "tk11br/harmnqeeg:1.1.0",
+    "type": "singularity"
+  },
+  "schema-version": "0.5",
+  "groups": [
+    {
+      "description": "Type of gaussianize method to apply. Options:",
+      "one-is-required": true,
+      "members": [
+        "log",
+        "riemlogm"
+      ],
+      "id": "typeLog",
+      "name": "typeLog"
+    },
+    {
+      "description": "List of matrix optional that the user can select. Options:",
+      "one-is-required": false,
+      "members": [
+        "FFT_coefs",
+        "Mean_Age_Cross"
+      ],
+      "id": "optional_matrix",
+      "name": "optional_matrix"
+    }
+  ],
+  "output-files": [
+    {
+      "description": "Path of output folder.",
+      "id": "output_folder",
+      "path-template": "[outputFolder_path]",
+      "name": "Output folder.",
+      "optional": false
+    }
+  ],
+  "suggested-resources": {
+    "walltime-estimate": 5000
+  },
+  "tags": {
+        "domain": [
+          "neuroinformatics",
+          "norms",
+          "eeg"
+        ]
+  },
+  "tool-doi": "https://doi.org/10.5281/zenodo.7017243",
+  "url": "https://github.com/Andesha/HarMNqEEG"
+}
